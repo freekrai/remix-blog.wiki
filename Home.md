@@ -1,5 +1,3 @@
-# Welcome to the Remix Blog Stack wiki!
-
 # Remix Blog Stack
 
 Learn more about [Remix Stacks](https://remix.run/stacks).
@@ -20,7 +18,19 @@ Inspiration was also drawn from [Sergio Xalambrí](https://github.com/sergiodxa/
 
 The structure is based on Gatsby and gives us more flexibility, each page and post is a folder and contains an `index.mdx` file, this folder name becomes the slug.
 
-On build, we generate a cached json file in content for all blog posts, which we then reference later for the blog index, rss, sitemap, etc.
+This also gives you a lot of flexibility, for example, you can have multiple files inside one folder
+
+- `content/posts/hello-world/index.mdx` returns as `/hello-world`
+- `content/posts/hello-world/abc.mdx` returns as `/hello-world/abc`
+- `content/posts/hello-world/more-hello/index.mdx` returns as  `hello-world/more-hello`
+- `content/posts/hello/still-hello/index.mdx` returns as `hello/still-hello`
+- `content/posts/2022/test/index.mdx` returns as `/2022/test`
+
+This lets you structure content however you want.
+
+On build, we generate a cached json file in content (`blog-cache.json`) for all blog posts, which we then reference later for the blog index, rss, sitemap, etc.
+
+We also generate a separate cache json file in content (`page-cache.json`) for all pages, this can then be used for sitemap, etc as well.
 
 Mdx files contain frontmatter which we use on the site, this frontmatter looks like:
 
@@ -55,7 +65,9 @@ The Github variables are only needed if `USE_FILESYSTEM_OR_GITHUB` is set to `gh
 
 ## Development
 
-To run your Remix app locally, make sure your project's local dependencies are installed:
+To run your Remix app locally, first, copy `.env.example` to `.env` and configure as needed following the `Config` step above.
+
+Next, make sure your project's local dependencies are installed:
 
 ```sh
 npm install
@@ -68,39 +80,3 @@ npm run dev
 ```
 
 Open up [http://localhost:3000](http://localhost:3000) and you should be ready to go!
-
-## Deployment
-
-Initially, this stack is set up for deploying to Vercel, but it can be deployed to other hosts quickly and we'll update the wiki with instructions for each.
-
-### Vercel
-
-Open `server.js` and save it as:
-
-```jsx
-import { createRequestHandler } from "@remix-run/vercel";
-import * as build from "@remix-run/dev/server-build";
-export default createRequestHandler({ build, mode: process.env.NODE_ENV });
-```
-
-Then update your `remix.config.js` file as follows:
-
-```jsx
-/** @type {import('@remix-run/dev').AppConfig} */
-module.exports = {
-  serverBuildTarget: "vercel",
-  server: process.env.NODE_ENV === "development" ? undefined : "./server.js",
-  ignoredRouteFiles: ["**/.*"],
-};
-```
-
-This will instruct your Remix app to use the Vercel runtime, after doing this, you only need to [import your Git repository](https://vercel.com/new) into Vercel, and it will be deployed.
-
-If you'd like to avoid using a Git repository, you can also deploy the directory by running [Vercel CLI](https://vercel.com/cli):
-
-```sh
-npm i -g vercel
-vercel
-```
-
-It is generally recommended to use a Git repository, because future commits will then automatically be deployed by Vercel, through its [Git Integration](https://vercel.com/docs/concepts/git).
